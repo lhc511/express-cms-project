@@ -13,7 +13,7 @@ import saleCountTop10 from "./schema/echarts/saleCountTop10.mjs";
 import singleGoodFavor from "./schema/echarts/singleGoodFavor.mjs";
 import differentCityCountData from "./schema/echarts/differentCityCountData.mjs";
 
-export const mongoPath = 'mongodb://localhost:27017/express-video'
+export const mongoPath = 'mongodb://test:20051008li@127.0.0.1:27017/express-cms?authSource=admin'
 
 async function main() {  //返回的对象是一个promise
     // await mongoose.connect(config.mongoPath)
