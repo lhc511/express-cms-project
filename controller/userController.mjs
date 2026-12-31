@@ -60,13 +60,24 @@ const register = async (req, res) => {
 const login = async (req, res) => {
     // try {
     const {name, password} = req.body;
-    //找到数据库中的数据
-    // console.log("body", {name, password});
+    //找到数据库中的目标用户和创建token
     let dbBack = await userService.login(name, password);
     if (!dbBack) {  //没找到数据直接结束
         console.log("password or username is incorrect");
         return res.status(401).json({error: "password or username is incorrect"});
     }
+    try {
+        await verify(dbBack.data.token, uuid)
+    } catch (err) {
+        //如果token过期重新创建token
+        if (err.name === 'TokenExpiredError') {
+            dbBack.data.token = '';
+            await dbBack.save(); // 如果是普通对象就换成 Model.updateOne
+            await userService.login(name, password);
+            res.json({data:0});
+        }
+    }
+
 
     // 3. 返回给前端:顶层要有 id 和 token(前端 const {id,token} = loginResult.data)
     const userObj = dbBack.toJSON();
@@ -88,9 +99,7 @@ const getUserLogin = async (req, res) => {
     // GET /users?id=1 (查询串)	req.query.id	❌
     // POST body {id:1}	    req.body.id	    ❌
     try {
-
         // console.log("getUserLogin执行了一次");
-
         const UserId = Number(req.params.id);
         // console.log(UserId);
         const dbBack = await userService.getUserById(UserId);
@@ -109,8 +118,8 @@ const getUserLogin = async (req, res) => {
                 // console.log("验证成功")
                 const userObj = dbBack.toJSON();
                 res.status(200).send(userObj);
-            } catch (e) {
-                console.log("err:", e)
+            } catch (err) {
+                res.status(401).json({data: 0});
             }
 
         } else {
