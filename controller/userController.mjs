@@ -60,7 +60,7 @@ const register = async (req, res) => {
 const login = async (req, res) => {
     // try {
     const {name, password} = req.body;
-    //找到数据库中的目标用户和创建token
+    //找到数据库中的目标用户给用户创建token
     let dbBack = await userService.login(name, password);
     if (!dbBack) {  //没找到数据直接结束
         console.log("password or username is incorrect");
